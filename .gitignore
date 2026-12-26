@@ -60,3 +60,7 @@ apps/agor-desktop/out/
 
 # Playwright MCP tool artifacts
 .playwright-mcp/
+
+AGENTS.md
+.Codex/
+settings.local.json

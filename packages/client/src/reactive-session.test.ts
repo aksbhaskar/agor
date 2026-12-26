@@ -2641,6 +2641,8 @@ describe('lazy resync stranded by a disconnect', () => {
     const mock = createMockClient(opts);
     const handle = new ReactiveSessionHandle(mock.client, SESSION_ID, { taskHydration: 'lazy' });
     await handle.ready();
+    // Leave a second task to refresh after the pending read returns.
+    await handle.loadTaskMessages('task-1');
     const internals = handle as unknown as FetchInternals;
 
     opts.deferTaskMessageFetch = 'task-2';
@@ -2660,8 +2662,10 @@ describe('lazy resync stranded by a disconnect', () => {
     }
     expectNoStrandedFetches(internals);
 
+    mock.messageFindAll.mockClear();
     mock.releaseMessageFetch();
     await stranded;
+    expect(mock.messageFindAll).not.toHaveBeenCalled();
     expect(handle.getTaskMessages('task-2').map((message) => message.message_id)).toEqual([
       'task-2-msg-0',
       newer.message_id,

@@ -2611,6 +2611,7 @@ export class ReactiveSessionHandle {
             ])
           );
           for (const taskId of toRefresh) {
+            if (this.disposed || !this.taskFetches.has(taskFetchToken)) return;
             const taskMessages = await this.fetchTaskMessagesAtHighWater(taskId);
             lazyMessageSnapshots.set(taskId, taskMessages);
           }
